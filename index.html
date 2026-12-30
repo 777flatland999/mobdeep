@@ -437,7 +437,15 @@
 
     .form-control:focus { outline: none; border-color: var(--text-primary); }
 
-    textarea.form-control { resize: vertical; min-height: 150px; }
+    textarea.form-control { resize: vertical; min-height: 180px; }
+
+    .form-hint {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        line-height: 1.7;
+    }
+
+    .contact-section:focus { outline: none; }
 
     .submit-btn {
         background: var(--text-primary);
@@ -579,15 +587,16 @@
 </header>
 
 <main>
+    <nav class="filter-buttons" aria-label="Portfolio sections">
+        <button class="filter-btn" type="button" data-filter="about">About</button>
+        <button class="filter-btn active" type="button" data-filter="industry">Industry</button>
+        <button class="filter-btn" type="button" data-filter="personal">Personal Brand</button>
+        <button class="filter-btn" type="button" data-filter="property">Property</button>
+        <button class="filter-btn" type="button" data-filter="contact">Contact</button>
+    </nav>
+
     <!-- Gallery View -->
     <div id="gallery-view" tabindex="-1">
-        <div class="filter-buttons">
-            <button class="filter-btn" data-filter="about">About</button>
-            <button class="filter-btn active" data-filter="industry">Industry</button>
-            <button class="filter-btn" data-filter="personal">Personal Brand</button>
-            <button class="filter-btn" data-filter="property">Property</button>
-        </div>
-
         <!-- About Section -->
         <div id="about-section" class="about-section">
             <div class="about-content">
@@ -670,25 +679,31 @@
     </div>
 
     <!-- Contact Section -->
-    <div id="contact-section" class="contact-section">
-        <h2>Inquiries &amp; Commissions</h2>
-        <p>For serious session inquiries, please connect below.</p>
-        <form class="contact-form" action="https://formsubmit.co/mfo7@nau.edu" method="POST">
-            <input type="hidden" name="_subject" value="New Photography Inquiry from Studio Website">
+    <div id="contact-section" class="contact-section" tabindex="-1">
+        <h2>Serious Inquiries</h2>
+        <p class="contact-intro">I only entertain serious photography inquiries. Please allow 24–48 hours for a response. Every inquiry must include a detailed description of your project so I can understand your goals, timeline, location, and the photographs you need.</p>
+
+        <form class="contact-form" action="https://formsubmit.co/gardenofedenreporter@icloud.com" method="POST">
+            <input type="hidden" name="_subject" value="New Photography Inquiry from The 99th Percentile Studio">
             <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_autoresponse" value="Thank you for contacting The 99th Percentile Studio. Your inquiry has been received. Please allow 24–48 hours for a response.">
 
             <div class="form-group">
                 <label for="name">Your Name</label>
-                <input type="text" id="name" name="name" class="form-control" required>
+                <input type="text" id="name" name="name" class="form-control" autocomplete="name" required>
             </div>
+
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" class="form-control" required>
+                <input type="email" id="email" name="email" class="form-control" autocomplete="email" required>
             </div>
+
             <div class="form-group">
-                <label for="message">Message / Project Details</label>
-                <textarea id="message" name="message" class="form-control" required></textarea>
+                <label for="message">Detailed Project Description</label>
+                <textarea id="message" name="message" class="form-control" required aria-describedby="project-hint" placeholder="Describe your project and exactly what you need photographed."></textarea>
+                <small id="project-hint" class="form-hint">Please include the type of session or project, preferred date or timeline, location, expected duration, desired deliverables, and any other important requirements.</small>
             </div>
+
             <button type="submit" class="submit-btn">Send Inquiry</button>
         </form>
     </div>
@@ -902,6 +917,9 @@
     function showContact() {
         galleryView.style.display = "none";
         contactSection.classList.add("active");
+        filterBtns.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-filter") === "contact");
+        });
     }
 
     function enterSite(target) {
@@ -915,6 +933,7 @@
         if (target === "contact") {
             showContact();
             contactSection.scrollIntoView({ behavior: "auto", block: "start" });
+            contactSection.focus({ preventScroll: true });
         } else {
             showGallery();
             setFilter(target || "industry");
@@ -950,7 +969,17 @@
 
     document.querySelector(".filter-buttons").addEventListener("click", function (e) {
         var btn = e.target.closest(".filter-btn");
-        if (btn) setFilter(btn.getAttribute("data-filter"));
+        if (!btn) return;
+
+        var name = btn.getAttribute("data-filter");
+        if (name === "contact") {
+            showContact();
+            contactSection.scrollIntoView({ behavior: "auto", block: "start" });
+            contactSection.focus({ preventScroll: true });
+        } else {
+            showGallery();
+            setFilter(name);
+        }
     });
 
     /* ================= lightbox ================= */
@@ -989,5 +1018,3 @@
     showGallery();
 })();
 </script>
-
-
