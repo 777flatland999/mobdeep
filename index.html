@@ -321,6 +321,11 @@
 
     .gallery-item:hover img { transform: scale(1.04); filter: grayscale(0%); }
 
+    .gallery-item:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+    }
+
     .gallery-item .overlay {
         position: absolute;
         bottom: 0;
@@ -365,13 +370,24 @@
         align-items: center;
         z-index: 2000;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.4s ease;
+        transition: opacity 0.16s ease, visibility 0s linear 0.16s;
     }
 
-    .lightbox.active { opacity: 1; pointer-events: auto; }
+    .lightbox.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.16s ease;
+    }
 
-    .lightbox img { max-width: 85vw; max-height: 85vh; object-fit: contain; }
+    .lightbox img {
+        display: block;
+        max-width: 85vw;
+        max-height: 85vh;
+        object-fit: contain;
+    }
 
     .lightbox-close {
         position: absolute;
@@ -480,10 +496,14 @@
 
     .about-text p { color: var(--text-secondary); line-height: 1.8; font-size: 1rem; }
 
-    /* Blog */
-    .blog-section { margin-top: 4rem; }
+    /* Cameras and Blog */
+    .camera-section, .blog-section {
+        margin-top: 4rem;
+        padding-top: 3rem;
+        border-top: 1px solid var(--hairline);
+    }
 
-    .blog-section h3 {
+    .camera-section h3, .blog-section h3 {
         font-family: 'Cormorant Garamond', serif;
         font-size: 2rem;
         font-weight: 300;
@@ -491,38 +511,38 @@
         letter-spacing: 0.05em;
     }
 
-    .blog-grid {
+    .camera-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 2rem;
     }
 
-    .blog-entry { background: #1a1a1a; border-radius: 4px; overflow: hidden; transition: var(--transition); }
-
-    .blog-entry:hover { transform: translateY(-4px); }
-
-    .blog-content { padding: 2rem; }
-
-    .blog-content h4 {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 1.3rem;
-        font-weight: 400;
-        margin-bottom: 0.5rem;
+    .camera-entry {
+        padding: 2rem;
+        background: #161616;
+        border: 1px solid var(--hairline);
     }
 
-    .blog-content p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.75rem; }
+    .camera-entry h4 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 0.35rem;
+    }
 
-    .blog-date {
-        font-size: 0.75rem;
-        color: var(--text-secondary);
+    .camera-entry p { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.8; }
+
+    .camera-entry .camera-type {
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+        font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.15em;
-        margin-top: 1rem;
     }
 
     @media (max-width: 768px) {
         .gallery-grid { grid-template-columns: 1fr; }
-        .about-content { grid-template-columns: 1fr; }
+        .about-content, .camera-grid { grid-template-columns: 1fr; }
         header { padding: 1.5rem 5%; }
         .logo { font-size: 1.4rem; }
         main { padding-top: 8rem; }
@@ -530,7 +550,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .sky, #stars, .hero-video, .orbit, .gallery-item img { transition: none; }
+        .sky, #stars, .hero-video, .orbit, .gallery-item img, .lightbox { transition: none; }
     }
 </style>
 </head>
@@ -540,11 +560,9 @@
 <div class="sky" aria-hidden="true">
     <canvas id="stars"></canvas>
 
-    <!-- Drop your comet footage at media/hero.mp4 (and optionally media/hero.webm
-         first in the list). Until the file exists this stays invisible and the
-         canvas starfield is the whole show. Poster: media/hero-poster.jpg -->
-    <video class="hero-video" id="hero-video" muted loop playsinline preload="none"
-           poster="media/hero-poster.jpg">
+    <!-- Optional comet footage can be added at media/hero.mp4 and media/hero.webm.
+         Until then, the canvas starfield is the whole show. -->
+    <video class="hero-video" id="hero-video" muted loop playsinline preload="none">
         <source src="media/hero.webm" type="video/webm">
         <source src="media/hero.mp4" type="video/mp4">
     </video>
@@ -595,67 +613,70 @@
                 </div>
             </div>
 
-            <!-- Blog Area -->
-            <div class="blog-section">
-                <h3>Photo Updates &amp; Blog</h3>
-                <div class="blog-grid">
-                    <div class="blog-entry">
-                        <div class="blog-content">
-                            <h4>My Cameras</h4>
-                            <p>Nikon CoolPix P1000</p>
-                            <p>Nikon 1979 35mm FE</p>
-                            <p>The Nikon COOLPIX P1000 is best understood as an exercise in extreme zoom-ratio optimization on a small sensor, where nearly every other optical parameter is traded away to achieve the range. The fixed NIKKOR lens runs from 4.3 to 539 mm physical focal length, which Nikon states as a 24–3000 mm field-of-view equivalent in 35 mm format; that is a true 125× optical zoom ratio. Maximum aperture scales from f/2.8 at wide to f/8 at full telephoto, controlled by a seven-blade electronic iris. In practice it functions as a specialized instrument for lunar, avian, and long-distance observation where reach outweighs resolving power.</p>
-                            <p>The Nikon 35mm FE is best described as a precision electromechanical image-plane platform for Nikon F-mount optics. It was introduced in 1978, mine is from 1979. Its engineering logic is graceful degradation: if the battery fails, the camera still operates at the mechanical 1/90 s speed. But as a 1979 SLR, it is a compact, well-damped F-mount film plane with reliable TTL metering and a fail-safe mechanical shutter path.</p>
-                            <div class="blog-date">TBA</div>
-                        </div>
-                    </div>
+            <section class="camera-section" aria-labelledby="cameras-heading">
+                <h3 id="cameras-heading">My Cameras</h3>
+                <div class="camera-grid">
+                    <article class="camera-entry">
+                        <h4>Nikon COOLPIX P1000</h4>
+                        <p class="camera-type">Digital bridge camera</p>
+                        <p>The Nikon COOLPIX P1000 is best understood as an exercise in extreme zoom-ratio optimization on a small sensor, where nearly every other optical parameter is traded away to achieve the range. The fixed NIKKOR lens runs from 4.3 to 539 mm physical focal length, which Nikon states as a 24–3000 mm field-of-view equivalent in 35 mm format; that is a true 125× optical zoom ratio. Maximum aperture scales from f/2.8 at wide to f/8 at full telephoto, controlled by a seven-blade electronic iris. In practice it functions as a specialized instrument for lunar, avian, and long-distance observation where reach outweighs resolving power.</p>
+                    </article>
+                    <article class="camera-entry">
+                        <h4>Nikon FE (1979)</h4>
+                        <p class="camera-type">35mm film SLR</p>
+                        <p>The Nikon 35mm FE is best described as a precision electromechanical image-plane platform for Nikon F-mount optics. It was introduced in 1978, mine is from 1979. Its engineering logic is graceful degradation: if the battery fails, the camera still operates at the mechanical 1/90 s speed. But as a 1979 SLR, it is a compact, well-damped F-mount film plane with reliable TTL metering and a fail-safe mechanical shutter path.</p>
+                    </article>
                 </div>
-            </div>
+            </section>
+
+            <section class="blog-section" aria-labelledby="blog-heading">
+                <h3 id="blog-heading">Blog</h3>
+            </section>
         </div>
 
         <div class="gallery-grid" id="gallery-grid">
-            <div class="gallery-item" data-category="property" data-img="dining.JPG">
-                <img src="name.JPG" alt="Silent Echo">
+            <div class="gallery-item" data-category="property" data-img="assets/full/dining.webp" role="button" tabindex="0" aria-label="View Silent Echo">
+                <img src="assets/thumbs/name.webp" alt="Silent Echo" width="497" height="1000" loading="lazy" decoding="async">
                 <div class="overlay">
                     <h3>Real Estate</h3>
                     <span>Property / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="solitary_quasar.JPG">
-                <img src="Solitude.JPG" alt="Solitude I">
+            <div class="gallery-item" data-category="personal" data-img="assets/full/solitary_quasar.webp" role="button" tabindex="0" aria-label="View Solitude I">
+                <img src="assets/thumbs/solitude.webp" alt="Solitude I" width="1000" height="750" loading="lazy" decoding="async">
                 <div class="overlay">
                     <h3>Solitude I</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="WED_IMAGE.JPG">
-                <img src="camelback.JPG" alt="Velvet &amp; Light">
+            <div class="gallery-item" data-category="personal" data-img="assets/full/wed_image.webp" role="button" tabindex="0" aria-label="View Weddings">
+                <img src="assets/thumbs/camelback.webp" alt="Velvet &amp; Light" width="1000" height="750" loading="lazy" decoding="async">
                 <div class="overlay">
                     <h3>Weddings</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="Phoenix.JPG">
-                <img src="Mt_lemmon.JPG" alt="The Contemplation">
+            <div class="gallery-item" data-category="personal" data-img="assets/full/phoenix.webp" role="button" tabindex="0" aria-label="View The Contemplation">
+                <img src="assets/thumbs/mt_lemmon.webp" alt="The Contemplation" width="750" height="1000" loading="lazy" decoding="async">
                 <div class="overlay">
                     <h3>The Contemplation</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="Senor_mijo.JPG">
-                <img src="OLIVE.JPG" alt="Alpine Silence">
+            <div class="gallery-item" data-category="personal" data-img="assets/full/senor_mijo.webp" role="button" tabindex="0" aria-label="View Pets">
+                <img src="assets/thumbs/olive.webp" alt="Alpine Silence" width="1000" height="750" loading="lazy" decoding="async">
                 <div class="overlay">
                     <h3>Pets!</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="industry" data-img="industry_for_you.JPG">
-                <img src="frank_lloyd.JPG" alt="Ephemeral">
+            <div class="gallery-item" data-category="industry" data-img="assets/full/industry_for_you.webp" role="button" tabindex="0" aria-label="View Industry photograph">
+                <img src="assets/thumbs/frank_lloyd.webp" alt="Ephemeral" width="1000" height="750" loading="eager" decoding="async" fetchpriority="high">
                 <div class="overlay">
                     <h3>Industry</h3>
                     <span>Industry / 2026</span>
@@ -694,9 +715,9 @@
 </footer>
 
 <!-- Lightbox -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged photograph">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Enlarged photograph">
     <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
-    <img id="lightbox-img" src="" alt="Enlarged view">
+    <img id="lightbox-img" alt="Enlarged view">
 </div>
 
 <script>
@@ -872,8 +893,10 @@
     var galleryItems = Array.prototype.slice.call(document.querySelectorAll(".gallery-item"));
     var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
     var homeLink = document.getElementById("home-link");
+    var currentCategory = "industry";
 
     function setFilter(name) {
+        currentCategory = name;
         filterBtns.forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-filter") === name);
         });
@@ -886,6 +909,7 @@
             galleryItems.forEach(function (item) {
                 item.style.display = item.getAttribute("data-category") === name ? "block" : "none";
             });
+            warmSet(name);
         }
     }
 
@@ -948,41 +972,149 @@
         if (btn) setFilter(btn.getAttribute("data-filter"));
     });
 
-    /* ================= lightbox ================= */
+    /* ================= lightbox and image loading ================= */
     var lightbox = document.getElementById("lightbox");
     var lightboxImg = document.getElementById("lightbox-img");
     var lightboxClose = document.getElementById("lightbox-close");
     var lastFocused = null;
+    var imageCache = Object.create(null);
+    var lightboxRequest = 0;
+
+    function thumbnailSource(item) {
+        return item.querySelector("img").getAttribute("src");
+    }
+
+    function prefetch(src) {
+        if (!src) return Promise.resolve(null);
+        if (imageCache[src]) return imageCache[src].promise;
+
+        var record = { image: new Image(), promise: null };
+        record.promise = new Promise(function (resolve) {
+            function loaded() { resolve(record); }
+            record.image.onload = function () {
+                if (record.image.decode) {
+                    record.image.decode().then(loaded, loaded);
+                } else {
+                    loaded();
+                }
+            };
+            record.image.onerror = function () {
+                delete imageCache[src];
+                resolve(null);
+            };
+        });
+        record.image.decoding = "async";
+        record.image.src = src;
+        imageCache[src] = record;
+        return record.promise;
+    }
+
+    function warmSet(name) {
+        galleryItems.forEach(function (item) {
+            if (item.getAttribute("data-category") === name) {
+                prefetch(thumbnailSource(item));
+            }
+        });
+    }
+
+    function warmFullImage(item) {
+        prefetch(item.getAttribute("data-img") || thumbnailSource(item));
+    }
+
+    function itemsInCurrentSet() {
+        return galleryItems.filter(function (item) {
+            return item.getAttribute("data-category") === currentCategory;
+        });
+    }
+
+    function preloadNeighbors(item) {
+        var items = itemsInCurrentSet();
+        var index = items.indexOf(item);
+        if (index < 0 || items.length < 2) return;
+        warmFullImage(items[(index + 1) % items.length]);
+        warmFullImage(items[(index - 1 + items.length) % items.length]);
+    }
+
+    function openLightbox(item) {
+        var thumbnail = item.querySelector("img");
+        var fullSource = item.getAttribute("data-img") || thumbnailSource(item);
+        var request = ++lightboxRequest;
+        lastFocused = item;
+
+        /* The cached thumbnail appears immediately while the larger WebP decodes. */
+        lightboxImg.src = thumbnailSource(item);
+        lightboxImg.alt = thumbnail.alt || "Enlarged photograph";
+        lightbox.classList.add("active");
+        lightbox.setAttribute("aria-hidden", "false");
+        lightboxClose.focus({ preventScroll: true });
+
+        prefetch(fullSource).then(function (record) {
+            if (!record || request !== lightboxRequest || !lightbox.classList.contains("active")) return;
+            lightboxImg.src = fullSource;
+            preloadNeighbors(item);
+        });
+    }
+
+    function closeLightbox() {
+        lightboxRequest++;
+        lightbox.classList.remove("active");
+        lightbox.setAttribute("aria-hidden", "true");
+        if (lastFocused) lastFocused.focus({ preventScroll: true });
+    }
 
     galleryItems.forEach(function (item) {
-        var src = item.getAttribute("data-img");
-        if (src) { var pre = new Image(); pre.src = src; }
-
-        item.addEventListener("click", function () {
-            lastFocused = item;
-            lightboxImg.src = item.getAttribute("data-img") || item.querySelector("img").src;
-            lightbox.classList.add("active");
-            lightboxClose.focus({ preventScroll: true });
+        item.addEventListener("pointerenter", function () { warmFullImage(item); }, { once: true });
+        item.addEventListener("focus", function () { warmFullImage(item); }, { once: true });
+        item.addEventListener("touchstart", function () { warmFullImage(item); }, { once: true, passive: true });
+        item.addEventListener("click", function () { openLightbox(item); });
+        item.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openLightbox(item);
+            }
         });
     });
 
-    function closeLightbox() {
-        lightbox.classList.remove("active");
-        if (lastFocused) lastFocused.focus({ preventScroll: true });
-    }
+    filterBtns.forEach(function (btn) {
+        var name = btn.getAttribute("data-filter");
+        btn.addEventListener("pointerenter", function () { warmSet(name); }, { once: true });
+        btn.addEventListener("focus", function () { warmSet(name); }, { once: true });
+    });
 
     lightboxClose.addEventListener("click", closeLightbox);
     lightbox.addEventListener("click", function (e) {
         if (e.target === lightbox) closeLightbox();
     });
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && lightbox.classList.contains("active")) closeLightbox();
+        if (!lightbox.classList.contains("active")) return;
+        if (e.key === "Escape") {
+            closeLightbox();
+        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            var items = itemsInCurrentSet();
+            var index = items.indexOf(lastFocused);
+            if (index < 0 || items.length < 2) return;
+            var direction = e.key === "ArrowRight" ? 1 : -1;
+            openLightbox(items[(index + direction + items.length) % items.length]);
+        } else if (e.key === "Tab") {
+            e.preventDefault();
+            lightboxClose.focus({ preventScroll: true });
+        }
     });
 
     /* ================= init ================= */
     setFilter("industry");
     showGallery();
+
+    /* Warm the remaining small thumbnails during idle time, never the full set
+       of enlarged photographs. This makes later filter changes inexpensive. */
+    var scheduleIdle = window.requestIdleCallback || function (callback) {
+        return window.setTimeout(callback, 800);
+    };
+    scheduleIdle(function () {
+        warmSet("personal");
+        warmSet("property");
+    });
 })();
 </script>
-</body>
-</html>
+
