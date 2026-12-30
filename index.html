@@ -321,11 +321,6 @@
 
     .gallery-item:hover img { transform: scale(1.04); filter: grayscale(0%); }
 
-    .gallery-item:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 4px;
-    }
-
     .gallery-item .overlay {
         position: absolute;
         bottom: 0;
@@ -370,24 +365,13 @@
         align-items: center;
         z-index: 2000;
         opacity: 0;
-        visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.16s ease, visibility 0s linear 0.16s;
+        transition: opacity 0.4s ease;
     }
 
-    .lightbox.active {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transition: opacity 0.16s ease;
-    }
+    .lightbox.active { opacity: 1; pointer-events: auto; }
 
-    .lightbox img {
-        display: block;
-        max-width: 85vw;
-        max-height: 85vh;
-        object-fit: contain;
-    }
+    .lightbox img { max-width: 85vw; max-height: 85vh; object-fit: contain; }
 
     .lightbox-close {
         position: absolute;
@@ -550,7 +534,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .sky, #stars, .hero-video, .orbit, .gallery-item img, .lightbox { transition: none; }
+        .sky, #stars, .hero-video, .orbit, .gallery-item img { transition: none; }
     }
 </style>
 </head>
@@ -635,48 +619,48 @@
         </div>
 
         <div class="gallery-grid" id="gallery-grid">
-            <div class="gallery-item" data-category="property" data-img="dining.JPG" role="button" tabindex="0" aria-label="View Silent Echo">
-                <img src="name.JPG" alt="Silent Echo" width="497" height="1000" loading="lazy" decoding="async">
+            <div class="gallery-item" data-category="property" data-img="dining.JPG">
+                <img src="name.JPG" alt="Silent Echo">
                 <div class="overlay">
                     <h3>Real Estate</h3>
                     <span>Property / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="solitary_quasar.JPG" role="button" tabindex="0" aria-label="View Solitude I">
-                <img src="Solitude.JPG" alt="Solitude I" width="1000" height="750" loading="lazy" decoding="async">
+            <div class="gallery-item" data-category="personal" data-img="solitary_quasar.JPG">
+                <img src="Solitude.JPG" alt="Solitude I">
                 <div class="overlay">
                     <h3>Solitude I</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="WED_IMAGE.JPG" role="button" tabindex="0" aria-label="View Weddings">
-                <img src="camelback.JPG" alt="Velvet &amp; Light" width="1000" height="750" loading="lazy" decoding="async">
+            <div class="gallery-item" data-category="personal" data-img="WED_IMAGE.JPG">
+                <img src="camelback.JPG" alt="Velvet &amp; Light">
                 <div class="overlay">
                     <h3>Weddings</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="Phoenix.JPG" role="button" tabindex="0" aria-label="View The Contemplation">
-                <img src="Mt_lemmon.JPG" alt="The Contemplation" width="750" height="1000" loading="lazy" decoding="async">
+            <div class="gallery-item" data-category="personal" data-img="Phoenix.JPG">
+                <img src="Mt_lemmon.JPG" alt="The Contemplation">
                 <div class="overlay">
                     <h3>The Contemplation</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="Senor_mijo.JPG" role="button" tabindex="0" aria-label="View Pets">
-                <img src="OLIVE.JPG" alt="Alpine Silence" width="1000" height="750" loading="lazy" decoding="async">
+            <div class="gallery-item" data-category="personal" data-img="Senor_mijo.JPG">
+                <img src="OLIVE.JPG" alt="Alpine Silence">
                 <div class="overlay">
                     <h3>Pets!</h3>
                     <span>Personal Brand / 2026</span>
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="industry" data-img="industry_for_you.JPG" role="button" tabindex="0" aria-label="View Industry photograph">
-                <img src="frank_lloyd.JPG" alt="Ephemeral" width="1000" height="750" loading="eager" decoding="async" fetchpriority="high">
+            <div class="gallery-item" data-category="industry" data-img="industry_for_you.JPG">
+                <img src="frank_lloyd.JPG" alt="Ephemeral">
                 <div class="overlay">
                     <h3>Industry</h3>
                     <span>Industry / 2026</span>
@@ -715,9 +699,9 @@
 </footer>
 
 <!-- Lightbox -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Enlarged photograph">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged photograph">
     <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
-    <img id="lightbox-img" alt="Enlarged view">
+    <img id="lightbox-img" src="" alt="Enlarged view">
 </div>
 
 <script>
@@ -893,10 +877,8 @@
     var galleryItems = Array.prototype.slice.call(document.querySelectorAll(".gallery-item"));
     var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-btn"));
     var homeLink = document.getElementById("home-link");
-    var currentCategory = "industry";
 
     function setFilter(name) {
-        currentCategory = name;
         filterBtns.forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-filter") === name);
         });
@@ -909,7 +891,6 @@
             galleryItems.forEach(function (item) {
                 item.style.display = item.getAttribute("data-category") === name ? "block" : "none";
             });
-            warmSet(name);
         }
     }
 
@@ -972,149 +953,41 @@
         if (btn) setFilter(btn.getAttribute("data-filter"));
     });
 
-    /* ================= lightbox and image loading ================= */
+    /* ================= lightbox ================= */
     var lightbox = document.getElementById("lightbox");
     var lightboxImg = document.getElementById("lightbox-img");
     var lightboxClose = document.getElementById("lightbox-close");
     var lastFocused = null;
-    var imageCache = Object.create(null);
-    var lightboxRequest = 0;
-
-    function thumbnailSource(item) {
-        return item.querySelector("img").getAttribute("src");
-    }
-
-    function prefetch(src) {
-        if (!src) return Promise.resolve(null);
-        if (imageCache[src]) return imageCache[src].promise;
-
-        var record = { image: new Image(), promise: null };
-        record.promise = new Promise(function (resolve) {
-            function loaded() { resolve(record); }
-            record.image.onload = function () {
-                if (record.image.decode) {
-                    record.image.decode().then(loaded, loaded);
-                } else {
-                    loaded();
-                }
-            };
-            record.image.onerror = function () {
-                delete imageCache[src];
-                resolve(null);
-            };
-        });
-        record.image.decoding = "async";
-        record.image.src = src;
-        imageCache[src] = record;
-        return record.promise;
-    }
-
-    function warmSet(name) {
-        galleryItems.forEach(function (item) {
-            if (item.getAttribute("data-category") === name) {
-                prefetch(thumbnailSource(item));
-            }
-        });
-    }
-
-    function warmFullImage(item) {
-        prefetch(item.getAttribute("data-img") || thumbnailSource(item));
-    }
-
-    function itemsInCurrentSet() {
-        return galleryItems.filter(function (item) {
-            return item.getAttribute("data-category") === currentCategory;
-        });
-    }
-
-    function preloadNeighbors(item) {
-        var items = itemsInCurrentSet();
-        var index = items.indexOf(item);
-        if (index < 0 || items.length < 2) return;
-        warmFullImage(items[(index + 1) % items.length]);
-        warmFullImage(items[(index - 1 + items.length) % items.length]);
-    }
-
-    function openLightbox(item) {
-        var thumbnail = item.querySelector("img");
-        var fullSource = item.getAttribute("data-img") || thumbnailSource(item);
-        var request = ++lightboxRequest;
-        lastFocused = item;
-
-        /* The cached thumbnail appears immediately while the larger WebP decodes. */
-        lightboxImg.src = thumbnailSource(item);
-        lightboxImg.alt = thumbnail.alt || "Enlarged photograph";
-        lightbox.classList.add("active");
-        lightbox.setAttribute("aria-hidden", "false");
-        lightboxClose.focus({ preventScroll: true });
-
-        prefetch(fullSource).then(function (record) {
-            if (!record || request !== lightboxRequest || !lightbox.classList.contains("active")) return;
-            lightboxImg.src = fullSource;
-            preloadNeighbors(item);
-        });
-    }
-
-    function closeLightbox() {
-        lightboxRequest++;
-        lightbox.classList.remove("active");
-        lightbox.setAttribute("aria-hidden", "true");
-        if (lastFocused) lastFocused.focus({ preventScroll: true });
-    }
 
     galleryItems.forEach(function (item) {
-        item.addEventListener("pointerenter", function () { warmFullImage(item); }, { once: true });
-        item.addEventListener("focus", function () { warmFullImage(item); }, { once: true });
-        item.addEventListener("touchstart", function () { warmFullImage(item); }, { once: true, passive: true });
-        item.addEventListener("click", function () { openLightbox(item); });
-        item.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                openLightbox(item);
-            }
+        var src = item.getAttribute("data-img");
+        if (src) { var pre = new Image(); pre.src = src; }
+
+        item.addEventListener("click", function () {
+            lastFocused = item;
+            lightboxImg.src = item.getAttribute("data-img") || item.querySelector("img").src;
+            lightbox.classList.add("active");
+            lightboxClose.focus({ preventScroll: true });
         });
     });
 
-    filterBtns.forEach(function (btn) {
-        var name = btn.getAttribute("data-filter");
-        btn.addEventListener("pointerenter", function () { warmSet(name); }, { once: true });
-        btn.addEventListener("focus", function () { warmSet(name); }, { once: true });
-    });
+    function closeLightbox() {
+        lightbox.classList.remove("active");
+        if (lastFocused) lastFocused.focus({ preventScroll: true });
+    }
 
     lightboxClose.addEventListener("click", closeLightbox);
     lightbox.addEventListener("click", function (e) {
         if (e.target === lightbox) closeLightbox();
     });
     document.addEventListener("keydown", function (e) {
-        if (!lightbox.classList.contains("active")) return;
-        if (e.key === "Escape") {
-            closeLightbox();
-        } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            e.preventDefault();
-            var items = itemsInCurrentSet();
-            var index = items.indexOf(lastFocused);
-            if (index < 0 || items.length < 2) return;
-            var direction = e.key === "ArrowRight" ? 1 : -1;
-            openLightbox(items[(index + direction + items.length) % items.length]);
-        } else if (e.key === "Tab") {
-            e.preventDefault();
-            lightboxClose.focus({ preventScroll: true });
-        }
+        if (e.key === "Escape" && lightbox.classList.contains("active")) closeLightbox();
     });
 
     /* ================= init ================= */
     setFilter("industry");
     showGallery();
-
-    /* Warm the remaining small thumbnails during idle time, never the full set
-       of enlarged photographs. This makes later filter changes inexpensive. */
-    var scheduleIdle = window.requestIdleCallback || function (callback) {
-        return window.setTimeout(callback, 800);
-    };
-    scheduleIdle(function () {
-        warmSet("personal");
-        warmSet("property");
-    });
 })();
 </script>
+
 
