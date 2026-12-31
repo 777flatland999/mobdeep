@@ -371,7 +371,70 @@
 
     .lightbox.active { opacity: 1; pointer-events: auto; }
 
-    .lightbox img { max-width: 85vw; max-height: 85vh; object-fit: contain; }
+    .lightbox {
+        padding: 4.5rem 1.5rem 1.5rem;
+    }
+
+    .lightbox-stage {
+        width: min(1200px, 100%);
+        height: 100%;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .lightbox.is-single .lightbox-stage { grid-template-columns: minmax(0, 1fr); }
+
+    .lightbox-figure {
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lightbox img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 10rem);
+        object-fit: contain;
+    }
+
+    .lightbox.is-single img { max-height: 85vh; }
+
+    .lightbox-caption {
+        width: 100%;
+        padding-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    .lightbox-caption[hidden], .lightbox-nav[hidden] { display: none; }
+
+    .lightbox-nav {
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--hairline);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-primary);
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .lightbox-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lightbox-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
     .lightbox-close {
         position: absolute;
@@ -387,6 +450,22 @@
     }
 
     .lightbox-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .gallery-album:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    @media (max-width: 640px) {
+        .lightbox { padding: 4.5rem 0.75rem 1rem; }
+        .lightbox-close { top: 1.5rem; right: 1.25rem; }
+        .lightbox-stage { grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem; gap: 0.35rem; }
+        .lightbox-nav { width: 2.5rem; height: 2.5rem; }
+        .lightbox-caption {
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            text-align: center;
+            font-size: 0.68rem;
+        }
+    }
 
     /* Contact */
     .contact-section {
@@ -652,11 +731,11 @@
                 </div>
             </div>
 
-            <div class="gallery-item" data-category="personal" data-img="Phoenix.JPG">
-                <img src="Mt_lemmon.JPG" alt="The Contemplation">
+            <div class="gallery-item gallery-album" data-category="personal" data-album="esthetician" role="button" tabindex="0" aria-label="Open Esthetician Branding album, 16 photographs">
+                <img src="immaculate_wishes.JPG" alt="Esthetician Branding cover photograph">
                 <div class="overlay">
-                    <h3>The Contemplation</h3>
-                    <span>Personal Brand / 2026</span>
+                    <h3>Esthetician Branding</h3>
+                    <span>Personal Brand / 16 Photos</span>
                 </div>
             </div>
 
@@ -713,10 +792,20 @@
     <p>&copy; 2026 Meghan O'Brien. All Rights Reserved.</p>
 </footer>
 
-<!-- Lightbox -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged photograph">
-    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
-    <img id="lightbox-img" src="" alt="Enlarged view">
+<!-- Lightbox and photo album viewer -->
+<div class="lightbox is-single" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged photograph" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close">&times;</button>
+    <div class="lightbox-stage" id="lightbox-stage">
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Previous photograph" hidden>&#10094;</button>
+        <figure class="lightbox-figure">
+            <img id="lightbox-img" src="" alt="Enlarged view">
+            <figcaption class="lightbox-caption" id="lightbox-caption" hidden>
+                <span id="lightbox-title"></span>
+                <span id="lightbox-counter" aria-live="polite"></span>
+            </figcaption>
+        </figure>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Next photograph" hidden>&#10095;</button>
+    </div>
 </div>
 
 <script>
@@ -982,36 +1071,150 @@
         }
     });
 
-    /* ================= lightbox ================= */
+    /* ================= lightbox and albums ================= */
+    var albums = {
+        esthetician: {
+            title: "Esthetician Branding",
+            images: [
+                "immaculate_wishes.JPG",
+                "DSCN0001.JPEG",
+                "products3.JPEG",
+                "0311A89B-BF3D-4216-86CD-CFFECFCD8756.jpg",
+                "B0B56304-B791-47B6-A351-5FEEDFFF5E73.jpg",
+                "06F96E25-4D5A-4FB8-8025-DFEAC3B4EC3E.jpg",
+                "276F3B6E-BBBB-4DA4-9B2C-7201008AD234.jpg",
+                "3336157A-7ADA-4146-8FA3-D6068128E0F6.jpg",
+                "55E63BDE-DD18-453F-B191-14E971549E9B.jpg",
+                "881876B7-B733-4DB9-9AD5-119EF0B32A4F.jpg",
+                "DSCN0880.JPG",
+                "DSCN0816.JPG",
+                "DSCN0817.JPG",
+                "DSCN0823.JPG",
+                "DSCN0849.JPG",
+                "DSCN0854.JPG"
+            ]
+        }
+    };
+
     var lightbox = document.getElementById("lightbox");
     var lightboxImg = document.getElementById("lightbox-img");
     var lightboxClose = document.getElementById("lightbox-close");
+    var lightboxPrev = document.getElementById("lightbox-prev");
+    var lightboxNext = document.getElementById("lightbox-next");
+    var lightboxCaption = document.getElementById("lightbox-caption");
+    var lightboxTitle = document.getElementById("lightbox-title");
+    var lightboxCounter = document.getElementById("lightbox-counter");
     var lastFocused = null;
+    var currentAlbum = null;
+    var currentIndex = 0;
+    var touchStartX = null;
+    var touchStartY = null;
+
+    function renderAlbumImage() {
+        if (!currentAlbum) return;
+        lightboxImg.src = currentAlbum.images[currentIndex];
+        lightboxImg.alt = currentAlbum.title + ", photograph " + (currentIndex + 1) + " of " + currentAlbum.images.length;
+        lightboxTitle.textContent = currentAlbum.title;
+        lightboxCounter.textContent = (currentIndex + 1) + " / " + currentAlbum.images.length;
+    }
+
+    function showAlbumImage(index) {
+        if (!currentAlbum) return;
+        currentIndex = (index + currentAlbum.images.length) % currentAlbum.images.length;
+        renderAlbumImage();
+    }
+
+    function openLightbox(item) {
+        var albumKey = item.getAttribute("data-album");
+        lastFocused = item;
+        currentAlbum = albumKey ? albums[albumKey] : null;
+        currentIndex = 0;
+
+        lightbox.classList.toggle("is-single", !currentAlbum);
+        lightboxPrev.hidden = !currentAlbum;
+        lightboxNext.hidden = !currentAlbum;
+        lightboxCaption.hidden = !currentAlbum;
+
+        if (currentAlbum) {
+            lightbox.setAttribute("aria-label", currentAlbum.title + " photo album");
+            renderAlbumImage();
+        } else {
+            var cover = item.querySelector("img");
+            lightbox.setAttribute("aria-label", "Enlarged photograph");
+            lightboxImg.src = item.getAttribute("data-img") || cover.src;
+            lightboxImg.alt = cover.alt + ", enlarged view";
+        }
+
+        lightbox.classList.add("active");
+        lightbox.setAttribute("aria-hidden", "false");
+        lightboxClose.focus({ preventScroll: true });
+    }
 
     galleryItems.forEach(function (item) {
         var src = item.getAttribute("data-img");
         if (src) { var pre = new Image(); pre.src = src; }
 
-        item.addEventListener("click", function () {
-            lastFocused = item;
-            lightboxImg.src = item.getAttribute("data-img") || item.querySelector("img").src;
-            lightbox.classList.add("active");
-            lightboxClose.focus({ preventScroll: true });
-        });
+        item.addEventListener("click", function () { openLightbox(item); });
+        if (item.hasAttribute("data-album")) {
+            item.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openLightbox(item);
+                }
+            });
+        }
     });
 
     function closeLightbox() {
         lightbox.classList.remove("active");
+        lightbox.setAttribute("aria-hidden", "true");
+        currentAlbum = null;
         if (lastFocused) lastFocused.focus({ preventScroll: true });
     }
 
     lightboxClose.addEventListener("click", closeLightbox);
+    lightboxPrev.addEventListener("click", function () { showAlbumImage(currentIndex - 1); });
+    lightboxNext.addEventListener("click", function () { showAlbumImage(currentIndex + 1); });
     lightbox.addEventListener("click", function (e) {
         if (e.target === lightbox) closeLightbox();
     });
+
     document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && lightbox.classList.contains("active")) closeLightbox();
+        if (!lightbox.classList.contains("active")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (currentAlbum && e.key === "ArrowLeft") showAlbumImage(currentIndex - 1);
+        if (currentAlbum && e.key === "ArrowRight") showAlbumImage(currentIndex + 1);
+
+        if (e.key === "Tab") {
+            var controls = currentAlbum ? [lightboxClose, lightboxPrev, lightboxNext] : [lightboxClose];
+            var first = controls[0];
+            var last = controls[controls.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
     });
+
+    lightbox.addEventListener("touchstart", function (e) {
+        if (!currentAlbum || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    lightbox.addEventListener("touchend", function (e) {
+        if (!currentAlbum || touchStartX === null) return;
+        var deltaX = e.changedTouches[0].clientX - touchStartX;
+        var deltaY = e.changedTouches[0].clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            showAlbumImage(currentIndex + (deltaX < 0 ? 1 : -1));
+        }
+    }, { passive: true });
 
     /* ================= init ================= */
     setFilter("industry");
